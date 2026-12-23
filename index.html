@@ -380,10 +380,62 @@
       background: rgba(255, 255, 255, 0.1);
     }
 
+    .field-status {
+      margin-top: 6px;
+      font-size: 12px;
+      min-height: 16px;
+      letter-spacing: 0.03em;
+      color: var(--ui-muted);
+    }
+    .field-status.ok { color: #7ef0b8; }
+    .field-status.err { color: #ff9aa6; }
+
+    .result-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(126, 240, 184, 0.35);
+      background: rgba(16, 42, 34, 0.48);
+      font-size: 12.5px;
+      line-height: 1.65;
+    }
+    .result-box.show { display: block; }
+    .result-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .result-url {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .mini-copy {
+      padding: 3px 9px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.09);
+      color: #fff;
+      font-size: 11.5px;
+      font-family: inherit;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .mini-copy:hover { background: rgba(255, 255, 255, 0.2); }
+
     .modal-actions {
       display: flex;
       gap: 10px;
-      margin-top: 18px;
+      margin-top: 16px;
     }
 
     .btn-primary,
@@ -561,16 +613,31 @@
         </button>
       </div>
       <div class="field">
-        <label for="inputTo">送给谁（可选）</label>
+        <label for="inputTo">送给谁（唯一名称 · 防重名）</label>
         <input id="inputTo" type="text" maxlength="24" placeholder="例如：小雪 / 家人 / 最好的你" />
+        <div class="field-status" id="nameStatus"></div>
       </div>
       <div class="field">
-        <label for="inputMsg">圣诞祝福语</label>
-        <textarea id="inputMsg" maxlength="60" placeholder="愿此刻星光与温暖，常伴你左右"></textarea>
+        <label for="inputMsg">圣诞祝福语（最多 120 字）</label>
+        <textarea id="inputMsg" maxlength="120" placeholder="愿此刻星光与温暖，常伴你左右"></textarea>
       </div>
       <div class="modal-actions">
-        <button class="btn-secondary" id="applyWish">立即预览</button>
-        <button class="btn-primary" id="copyWishLink">复制专属链接</button>
+        <button class="btn-secondary" id="applyWish">预览效果</button>
+        <button class="btn-primary" id="saveCloudBtn">保存并生成短链</button>
+      </div>
+      <div class="modal-actions" style="margin-top:8px;">
+        <button class="btn-secondary" id="copyWishLink" style="font-size:12.5px; height:34px;">仅复制纯参数链接（无需云端）</button>
+      </div>
+      <div class="result-box" id="saveResult">
+        <div style="color:#9cf7cb; font-weight:500;">✅ 已永久保存！以下两个链接都能打开：</div>
+        <div class="result-row">
+          <span class="result-url" id="resultCodeUrl"></span>
+          <button class="mini-copy" id="copyCodeUrl">复制短码</button>
+        </div>
+        <div class="result-row">
+          <span class="result-url" id="resultNameUrl"></span>
+          <button class="mini-copy" id="copyNameUrl">复制名称</button>
+        </div>
       </div>
     </div>
   </div>
@@ -726,11 +793,17 @@
       const themeOrder = ["classic", "frost", "rose", "aurora"];
       let currentThemeKey = "classic";
 
+      // ---------- Cloud Wishes API (Cloudflare Workers + D1, 100% Free) ----------
+      // 部署 Worker 后把 *.workers.dev 地址填到这里即可启用永久保存、随机短码与防重名
+      const WISHES_API = "https://christmas-wishes-api.qigedandan.workers.dev";
+
       // ---------- URL Params ----------
       const params = new URLSearchParams(window.location.search);
       const defaultMsg = "愿此刻星光与温暖，常伴你左右";
-      let greetingTo = (params.get("to") || "").trim().slice(0, 24);
-      let greetingMsg = (params.get("msg") || "").trim().slice(0, 60) || defaultMsg;
+      const rawTo = (params.get("to") || "").trim().slice(0, 24);
+      const hasUrlMsg = params.has("msg");
+      let greetingTo = rawTo;
+      let greetingMsg = (params.get("msg") || "").trim().slice(0, 120) || defaultMsg;
       const paramTheme = params.get("theme");
       if (paramTheme && THEMES[paramTheme]) {
         currentThemeKey = paramTheme;
@@ -1877,15 +1950,78 @@
       const wishModal = document.getElementById("wishModal");
       const inputTo = document.getElementById("inputTo");
       const inputMsg = document.getElementById("inputMsg");
+      const nameStatus = document.getElementById("nameStatus");
+      const saveResult = document.getElementById("saveResult");
+      const resultCodeUrl = document.getElementById("resultCodeUrl");
+      const resultNameUrl = document.getElementById("resultNameUrl");
+      const saveCloudBtn = document.getElementById("saveCloudBtn");
+      let checkTimer = null;
+
+      function setStatus(text, kind = "") {
+        nameStatus.textContent = text;
+        nameStatus.className = "field-status" + (kind ? ` ${kind}` : "");
+      }
+
+      async function loadWishFromCloud(toValue) {
+        if (!WISHES_API || !toValue || hasUrlMsg) return;
+        try {
+          const res = await fetch(`${WISHES_API}/api/wishes?to=${encodeURIComponent(toValue)}`);
+          if (res.status === 404) {
+            showToast(`未找到「${toValue}」的云端祝福`);
+            return;
+          }
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data?.ok && data.found) {
+            greetingTo = data.name || toValue;
+            greetingMsg = data.msg || defaultMsg;
+            if (data.theme && THEMES[data.theme]) {
+              currentThemeKey = data.theme;
+              applyThemeCSS(currentThemeKey);
+            }
+            updateGreetingDOM();
+          }
+        } catch {
+          // Offline / API unavailable: silently stay in static mode
+        }
+      }
+      if (rawTo) loadWishFromCloud(rawTo);
 
       function openWishModal() {
         inputTo.value = greetingTo;
-        inputMsg.value = greetingMsg;
+        inputMsg.value = greetingMsg === defaultMsg ? "" : greetingMsg;
+        saveResult.classList.remove("show");
+        setStatus(WISHES_API ? "" : "提示：云端接口尚未绑定，当前可用下方纯参数链接", "");
         wishModal.classList.add("open");
       }
       function closeWishModal() {
         wishModal.classList.remove("open");
       }
+
+      inputTo.addEventListener("input", () => {
+        saveResult.classList.remove("show");
+        clearTimeout(checkTimer);
+        const val = inputTo.value.trim();
+        if (!WISHES_API || !val) {
+          setStatus(WISHES_API ? "" : "提示：云端接口尚未绑定，当前可用下方纯参数链接", "");
+          return;
+        }
+        setStatus("正在验重…", "");
+        checkTimer = setTimeout(async () => {
+          try {
+            const res = await fetch(`${WISHES_API}/api/wishes/check?name=${encodeURIComponent(val)}`);
+            const data = await res.json();
+            if (!data?.ok) return;
+            if (data.exists) {
+              setStatus(`⚠「${data.name}」已存在（编号：${data.code}），不能重复添加`, "err");
+            } else {
+              setStatus("✓ 名称可用，可永久保存并生成短码", "ok");
+            }
+          } catch {
+            setStatus("验重服务暂时不可用", "");
+          }
+        }, 380);
+      });
 
       document.getElementById("btnWish").addEventListener("click", openWishModal);
       document.getElementById("closeModal").addEventListener("click", closeWishModal);
@@ -1904,29 +2040,85 @@
 
       function applyWishFields() {
         greetingTo = inputTo.value.trim().slice(0, 24);
-        greetingMsg = inputMsg.value.trim().slice(0, 60) || defaultMsg;
+        greetingMsg = inputMsg.value.trim().slice(0, 120) || defaultMsg;
         updateGreetingDOM();
+      }
+
+      async function copyText(text, successMsg) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(successMsg);
+        } catch {
+          window.prompt("请复制这个链接：", text);
+        }
       }
 
       document.getElementById("applyWish").addEventListener("click", () => {
         applyWishFields();
         closeWishModal();
-        const cx = width * 0.5;
-        const cy = height * 0.38;
-        spawnBurst(cx, cy, 36);
+        spawnBurst(width * 0.5, height * 0.38, 36);
         showToast("祝福已更新 ✨");
+      });
+
+      saveCloudBtn.addEventListener("click", async () => {
+        applyWishFields();
+        if (!WISHES_API) {
+          showToast("云端接口尚未部署，已为你复制纯参数链接");
+          await copyText(buildShareURL(), "纯参数祝福链接已复制");
+          return;
+        }
+        if (!greetingTo) {
+          setStatus("请先填写收件人名称", "err");
+          inputTo.focus();
+          return;
+        }
+        saveCloudBtn.disabled = true;
+        saveCloudBtn.textContent = "保存中…";
+        try {
+          const res = await fetch(`${WISHES_API}/api/wishes`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name: greetingTo,
+              msg: greetingMsg,
+              theme: currentThemeKey
+            })
+          });
+          const data = await res.json();
+          if (res.status === 409 && data?.duplicate) {
+            setStatus(`⚠ ${data.error}${data.existing_code ? `（编号：${data.existing_code}）` : ""}`, "err");
+            showToast("名称重复，未重复添加");
+            return;
+          }
+          if (!res.ok || !data?.ok) {
+            setStatus(data?.error || "保存失败，请稍后重试", "err");
+            return;
+          }
+          setStatus(`✓ 已生成专属短码：${data.code}`, "ok");
+          resultCodeUrl.textContent = data.code_url;
+          resultNameUrl.textContent = data.name_url;
+          saveResult.classList.add("show");
+          spawnBurst(width * 0.5, height * 0.38, 36);
+          showToast("已永久保存 ✨");
+        } catch {
+          setStatus("网络异常，请稍后重试或先用纯参数链接", "err");
+        } finally {
+          saveCloudBtn.disabled = false;
+          saveCloudBtn.textContent = "保存并生成短链";
+        }
+      });
+
+      document.getElementById("copyCodeUrl").addEventListener("click", () => {
+        copyText(resultCodeUrl.textContent, "短码链接已复制");
+      });
+      document.getElementById("copyNameUrl").addEventListener("click", () => {
+        copyText(resultNameUrl.textContent, "名称链接已复制");
       });
 
       document.getElementById("copyWishLink").addEventListener("click", async () => {
         applyWishFields();
-        const shareUrl = buildShareURL();
-        try {
-          await navigator.clipboard.writeText(shareUrl);
-          showToast("专属祝福链接已复制");
-          closeWishModal();
-        } catch {
-          window.prompt("复制这个链接发送给TA：", shareUrl);
-        }
+        await copyText(buildShareURL(), "纯参数祝福链接已复制");
+        closeWishModal();
       });
 
       // Keyboard shortcuts
