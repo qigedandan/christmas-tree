@@ -16,3 +16,7 @@ SITE_BASE_URL = "https://qigedandan.github.io/christmas-tree/"
 binding = "DB"
 database_name = "christmas-wishes-db"
 database_id = "c7377488-13b6-470b-ad37-27f1bf187e0c"
+
+[[routes]]
+pattern = "api.qigedandan.dpdns.org"
+custom_domain = true
