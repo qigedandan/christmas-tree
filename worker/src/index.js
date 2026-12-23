@@ -237,6 +237,103 @@ export default {
         );
       }
 
+      // Batch create envelopes: POST /api/envelopes/batch
+      if (path === "/api/envelopes/batch" && request.method === "POST") {
+        const allowed = await checkRateLimit(env, request);
+        if (!allowed) return json({ ok: false, error: "提交太频繁啦，请 1 分钟后再试" }, 429, cors);
+
+        let body;
+        try { body = await request.json(); }
+        catch { return json({ ok: false, error: "请求格式不正确" }, 400, cors); }
+
+        const items = Array.isArray(body?.items) ? body.items.slice(0, MAX_TREE_ENVELOPES) : [];
+        if (!items.length) return json({ ok: false, error: "请至少填写一份祝福" }, 400, cors);
+
+        const defaultSender = normalizeText(body?.sender) || DEFAULT_SENDER;
+        const defaultTheme = ALLOWED_THEMES.has(body?.theme) ? body.theme : "classic";
+
+        const created = [];
+        const skipped = [];
+
+        for (let i = 0; i < items.length; i++) {
+          const it = items[i] || {};
+          const recipient = normalizeText(it.recipient || it.name);
+          const sender = normalizeText(it.sender) || defaultSender;
+          const msg = String(it.msg || "").trim() || DEFAULT_MSG;
+          const theme = ALLOWED_THEMES.has(it.theme) ? it.theme : defaultTheme;
+          const badge = ALLOWED_BADGES.has(it.badge) ? it.badge : "🎄";
+
+          if (!recipient) {
+            skipped.push({ index: i, recipient: "", reason: "缺少收件人" });
+            continue;
+          }
+          if (recipient.length > 24 || sender.length > 24 || msg.length > 200) {
+            skipped.push({ index: i, recipient, reason: "超出字数限制" });
+            continue;
+          }
+
+          const rKey = makeKey(recipient);
+          const sKey = makeKey(sender);
+
+          if (sender !== DEFAULT_SENDER) {
+            const dup = await env.DB.prepare(
+              "SELECT code FROM envelopes WHERE recipient_key = ? AND sender_key = ? LIMIT 1"
+            ).bind(rKey, sKey).first();
+            if (dup) {
+              skipped.push({ index: i, recipient, reason: `已存在（短码：${dup.code}）`, existing_code: dup.code });
+              continue;
+            }
+          }
+
+          let saved = null;
+          for (let attempt = 0; attempt < 6; attempt++) {
+            const code = generateCode(attempt < 4 ? 6 : 8);
+            try {
+              await env.DB.prepare(
+                "INSERT INTO envelopes (code, recipient, recipient_key, sender, sender_key, msg, theme, badge) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+              ).bind(code, recipient, rKey, sender, sKey, msg, theme, badge).run();
+              saved = {
+                code,
+                recipient,
+                sender,
+                msg,
+                theme,
+                badge,
+                opened_count: 0,
+                likes: 0,
+                reply: "",
+                code_url: `${base}?to=${encodeURIComponent(code)}`
+              };
+              break;
+            } catch (err) {
+              if (String(err?.message || err).includes("envelopes.code")) continue;
+              throw err;
+            }
+          }
+          if (saved) created.push(saved);
+          else skipped.push({ index: i, recipient, reason: "生成短码失败" });
+        }
+
+        const allCodes = [
+          ...created.map((c) => c.code),
+          ...skipped.map((s) => s.existing_code).filter(Boolean)
+        ];
+        const uniqueCodes = [...new Set(allCodes)].slice(0, MAX_TREE_ENVELOPES);
+        return json(
+          {
+            ok: created.length > 0,
+            created_count: created.length,
+            skipped_count: skipped.length,
+            created,
+            skipped,
+            combined_url: uniqueCodes.length ? `${base}?to=${encodeURIComponent(uniqueCodes.join(","))}` : ""
+          },
+          created.length > 0 ? 201 : 409,
+          cors
+        );
+      }
+
       // Create new envelope: POST /api/envelopes
       if (path === "/api/envelopes" && request.method === "POST") {
         const allowed = await checkRateLimit(env, request);

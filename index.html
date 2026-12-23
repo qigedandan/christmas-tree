@@ -347,6 +347,76 @@
     .inbox-item-msg { font-size: 12.5px; color: var(--ui-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .inbox-empty { text-align: center; padding: 24px 10px; color: var(--ui-muted); font-size: 13px; line-height: 1.7; }
 
+    /* Single / Batch tabs inside Send Modal */
+    .mode-tabs {
+      display: flex; gap: 6px; padding: 4px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 14px;
+    }
+    .mode-tab {
+      flex: 1; height: 32px; border: none; border-radius: 9px;
+      background: transparent; color: var(--ui-muted); font-family: inherit;
+      font-size: 12.5px; font-weight: 500; cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .mode-tab.active {
+      background: var(--accent-soft); color: var(--accent);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+    }
+    .modal.wide { width: min(95vw, 540px); }
+
+    .paste-toggle {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px; border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.05);
+      color: var(--accent); font-family: inherit; font-size: 11.8px; cursor: pointer;
+    }
+    .paste-toggle:hover { background: rgba(255, 255, 255, 0.11); }
+    .paste-box {
+      display: none; margin: 8px 0 12px; padding: 10px; border-radius: 12px;
+      border: 1px dashed rgba(246, 201, 110, 0.35); background: rgba(255, 255, 255, 0.03);
+    }
+    .paste-box.open { display: block; }
+    .paste-box textarea {
+      width: 100%; height: 84px; resize: none; border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.05);
+      color: #fff; font-family: inherit; font-size: 12.2px; padding: 8px 10px;
+      line-height: 1.5; outline: none; user-select: text; -webkit-user-select: text;
+    }
+    .paste-box textarea:focus { border-color: var(--accent); }
+
+    .batch-list {
+      display: flex; flex-direction: column; gap: 8px;
+      max-height: 36vh; overflow-y: auto; padding-right: 2px;
+    }
+    .batch-row {
+      display: grid; grid-template-columns: 34px 108px 1fr 26px; gap: 7px; align-items: start;
+      padding: 8px; border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.04);
+    }
+    .batch-badge {
+      width: 34px; height: 34px; border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.06);
+      font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .batch-row input, .batch-row textarea {
+      width: 100%; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06); color: #fff; font-family: inherit;
+      font-size: 12.5px; padding: 7px 9px; outline: none; user-select: text; -webkit-user-select: text;
+    }
+    .batch-row textarea { height: 34px; resize: none; line-height: 1.4; }
+    .batch-row input:focus, .batch-row textarea:focus { border-color: var(--accent); }
+    .batch-del {
+      width: 26px; height: 34px; border: none; border-radius: 7px;
+      background: transparent; color: rgba(255, 255, 255, 0.48); cursor: pointer; font-size: 15px;
+    }
+    .batch-del:hover { background: rgba(255, 100, 120, 0.18); color: #ff9aa6; }
+
+    @media (max-width: 560px) {
+      .batch-row { grid-template-columns: 32px 1fr 24px; }
+      .batch-row textarea { grid-column: 1 / 4; height: 48px; }
+    }
+
     /* Toast */
     .toast {
       position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.96); z-index: 60;
@@ -451,45 +521,81 @@
     </svg>
   </button>
 
-  <!-- Send / Compose Envelope Modal -->
+  <!-- Send / Compose Envelope Modal (Single + Batch!) -->
   <div class="modal-backdrop" id="sendModal" role="dialog" aria-modal="true" aria-labelledby="sendTitle">
-    <div class="modal">
+    <div class="modal" id="sendModalBox">
       <div class="modal-header">
-        <h2 class="modal-title" id="sendTitle">✉️ 写一封祝福挂到树上</h2>
+        <h2 class="modal-title" id="sendTitle">✉️ 写祝福挂到树上</h2>
         <button class="icon-close" data-close="sendModal" aria-label="关闭">✕</button>
       </div>
-      <div class="field-row">
-        <div class="field">
-          <label for="inputRecipient">送给谁（必填）</label>
-          <input id="inputRecipient" type="text" maxlength="24" placeholder="例如：小雪 / 傲雪 / 小明" />
+
+      <div class="mode-tabs" role="tablist">
+        <button type="button" class="mode-tab active" data-mode="single">写单封</button>
+        <button type="button" class="mode-tab" data-mode="batch">批量写多份（一次搞定）</button>
+      </div>
+
+      <!-- Single pane -->
+      <div id="singlePane">
+        <div class="field-row">
+          <div class="field">
+            <label for="inputRecipient">送给谁（必填）</label>
+            <input id="inputRecipient" type="text" maxlength="24" placeholder="例如：小雪 / 傲雪 / 小明" />
+          </div>
+          <div class="field">
+            <label for="inputSender">你的署名（可选）</label>
+            <input id="inputSender" type="text" maxlength="24" placeholder="留空显示「匿名好友」" />
+          </div>
+        </div>
+        <div class="field-status" id="pairStatus"></div>
+        <div class="field" style="margin-top:6px;">
+          <label>选一个信封印章</label>
+          <div class="badge-picker" id="badgePicker"></div>
         </div>
         <div class="field">
-          <label for="inputSender">你的署名（可选）</label>
-          <input id="inputSender" type="text" maxlength="24" placeholder="留空显示「匿名好友」" />
+          <label for="inputMsg">祝福语（最多 200 字）</label>
+          <textarea id="inputMsg" maxlength="200" placeholder="写下你想送给 TA 的圣诞祝福…"></textarea>
+          <div class="tpl-row">
+            <button type="button" class="tpl-chip" data-tpl="愿你年终无 KPI，岁岁有惊喜，所愿皆成真！圣诞快乐！🎅">无KPI惊喜</button>
+            <button type="button" class="tpl-chip" data-tpl="愿你甜甜，烦恼减减，好运满满，每天都有好心情！🍑">甜蜜好运</button>
+            <button type="button" class="tpl-chip" data-tpl="愿你事业一路开挂，生活一路繁花，快乐不打烊！🎄">一路开挂</button>
+            <button type="button" class="tpl-chip" data-tpl="愿此刻星光与温暖，常伴你左右，平安喜乐，圣诞快乐！✨">温暖平安</button>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-secondary" id="copyRawLink">纯参数链接</button>
+          <button class="btn-primary" id="submitEnvelope">保存并挂上树</button>
         </div>
       </div>
-      <div class="field-status" id="pairStatus"></div>
-      <div class="field" style="margin-top:6px;">
-        <label>选一个信封印章</label>
-        <div class="badge-picker" id="badgePicker"></div>
-      </div>
-      <div class="field">
-        <label for="inputMsg">祝福语（最多 200 字）</label>
-        <textarea id="inputMsg" maxlength="200" placeholder="写下你想送给 TA 的圣诞祝福…"></textarea>
-        <div class="tpl-row">
-          <button type="button" class="tpl-chip" data-tpl="愿你年终无 KPI，岁岁有惊喜，所愿皆成真！圣诞快乐！🎅">无KPI惊喜</button>
-          <button type="button" class="tpl-chip" data-tpl="愿你甜甜，烦恼减减，好运满满，每天都有好心情！🍑">甜蜜好运</button>
-          <button type="button" class="tpl-chip" data-tpl="愿你事业一路开挂，生活一路繁花，快乐不打烊！🎄">一路开挂</button>
-          <button type="button" class="tpl-chip" data-tpl="愿此刻星光与温暖，常伴你左右，平安喜乐，圣诞快乐！✨">温暖平安</button>
+
+      <!-- Batch pane -->
+      <div id="batchPane" style="display:none;">
+        <div class="field" style="display:flex; align-items:flex-end; gap:10px;">
+          <div style="flex:1;">
+            <label for="batchSender">统一署名（只填一次，可选）</label>
+            <input id="batchSender" type="text" maxlength="24" placeholder="留空显示「匿名好友」" />
+          </div>
+          <button type="button" class="paste-toggle" id="togglePaste">📋 粘贴批量识别</button>
         </div>
+
+        <div class="paste-box" id="pasteBox">
+          <textarea id="pasteInput" placeholder="直接粘贴多份文案，支持两种格式：&#10;1) 傲雪：愿你年终无 KPI，岁岁有惊喜！&#10;2) 段落格式：&#10;🎄 给小楠&#10;愿桃子甜甜，烦恼减减！"></textarea>
+          <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:7px;">
+            <button type="button" class="mini-btn" id="parsePasteBtn">智能识别填入</button>
+          </div>
+        </div>
+
+        <div class="batch-list" id="batchList"></div>
+
+        <div class="modal-actions" style="margin-top:10px;">
+          <button type="button" class="btn-secondary" id="addBatchRow">+ 添加一份（最多 12）</button>
+          <button type="button" class="btn-primary" id="submitBatchBtn">全部保存并生成合集</button>
+        </div>
+        <div class="field-status" id="batchStatus" style="margin-top:6px;"></div>
       </div>
-      <div class="modal-actions">
-        <button class="btn-secondary" id="copyRawLink">纯参数链接</button>
-        <button class="btn-primary" id="submitEnvelope">保存并挂上树</button>
-      </div>
+
       <div class="result-box" id="sendResult">
-        <div style="color:#9cf7cb; font-weight:500;">✅ 已永久保存并挂到树上！</div>
-        <div class="result-row">
+        <div style="color:#9cf7cb; font-weight:500;" id="resultHeadline">✅ 已永久保存并挂到树上！</div>
+        <div class="result-row" id="singleUrlRow">
           <span class="result-url" id="resSingleUrl"></span>
           <button class="mini-btn" id="copySingleUrl">复制单封</button>
         </div>
@@ -1393,9 +1499,161 @@
       inputRecipient.addEventListener("input", triggerPairCheck);
       inputSender.addEventListener("input", triggerPairCheck);
 
+      // ---------- Single / Batch Mode Switch & Smart Paste Importer ----------
+      const sendModalBox = document.getElementById("sendModalBox");
+      const singlePane = document.getElementById("singlePane");
+      const batchPane = document.getElementById("batchPane");
+      const batchList = document.getElementById("batchList");
+      const batchStatus = document.getElementById("batchStatus");
+      const batchSender = document.getElementById("batchSender");
+      const pasteBox = document.getElementById("pasteBox");
+      const pasteInput = document.getElementById("pasteInput");
+      const resultHeadline = document.getElementById("resultHeadline");
+      const singleUrlRow = document.getElementById("singleUrlRow");
+      const submitBatchBtn = document.getElementById("submitBatchBtn");
+
+      function setBatchStatus(text, kind = "") {
+        batchStatus.textContent = text;
+        batchStatus.className = "field-status" + (kind ? ` ${kind}` : "");
+      }
+
+      function addBatchRow(rec = "", msg = "", badge = null) {
+        if (batchList.children.length >= 12) { showToast("单棵树最多同时挂 12 封信哦"); return; }
+        const bInit = badge && BADGES.includes(badge) ? badge : BADGES[batchList.children.length % BADGES.length];
+        const row = document.createElement("div");
+        row.className = "batch-row";
+        row.dataset.badge = bInit;
+
+        const bBtn = document.createElement("button");
+        bBtn.type = "button"; bBtn.className = "batch-badge"; bBtn.textContent = bInit; bBtn.title = "点击切换印章";
+        bBtn.addEventListener("click", () => {
+          const i = (BADGES.indexOf(row.dataset.badge) + 1) % BADGES.length;
+          row.dataset.badge = BADGES[i];
+          bBtn.textContent = BADGES[i];
+        });
+
+        const recInp = document.createElement("input");
+        recInp.type = "text"; recInp.maxLength = 24; recInp.placeholder = "收件人"; recInp.value = rec;
+
+        const msgInp = document.createElement("textarea");
+        msgInp.maxLength = 200; msgInp.placeholder = "祝福语…"; msgInp.value = msg;
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button"; delBtn.className = "batch-del"; delBtn.textContent = "×"; delBtn.title = "删除这一行";
+        delBtn.addEventListener("click", () => {
+          if (batchList.children.length > 1) row.remove();
+          else { recInp.value = ""; msgInp.value = ""; }
+        });
+
+        row.append(bBtn, recInp, msgInp, delBtn);
+        batchList.appendChild(row);
+      }
+
+      addBatchRow();
+      addBatchRow();
+
+      document.querySelectorAll(".mode-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const isBatch = tab.dataset.mode === "batch";
+          document.querySelectorAll(".mode-tab").forEach((t) => t.classList.toggle("active", t === tab));
+          singlePane.style.display = isBatch ? "none" : "block";
+          batchPane.style.display = isBatch ? "block" : "none";
+          sendModalBox.classList.toggle("wide", isBatch);
+          sendResult.classList.remove("show");
+        });
+      });
+
+      document.getElementById("addBatchRow").addEventListener("click", () => addBatchRow());
+      document.getElementById("togglePaste").addEventListener("click", () => pasteBox.classList.toggle("open"));
+
+      function parseBulkText(raw) {
+        const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        const parsed = [];
+        let cur = null;
+        const stripHeader = (s) => {
+          const m = s.match(/^([\u{1F300}-\u{1FAFF}\u2600-\u27BF]+)?\s*(?:给|致|to|TO|To)\s*[:：·\s]*([^\n]{1,24})$/u);
+          if (!m) return null;
+          return { badge: m[1] || null, recipient: m[2].trim() };
+        };
+        for (const line of lines) {
+          const hdr = stripHeader(line);
+          if (hdr && !/[，。！？,.!?]/.test(hdr.recipient)) {
+            if (cur && cur.recipient) parsed.push(cur);
+            cur = { recipient: hdr.recipient, msg: "", badge: hdr.badge };
+            continue;
+          }
+          const kv = line.match(/^([^：:|｜,，]{1,24})\s*[：:|｜,，]\s*(.+)$/);
+          if (kv && !cur) {
+            parsed.push({ recipient: kv[1].replace(/^(给|致)\s*/, "").trim(), msg: kv[2].trim(), badge: null });
+            continue;
+          }
+          if (cur) cur.msg = cur.msg ? `${cur.msg}\n${line}` : line;
+          else if (kv) parsed.push({ recipient: kv[1].replace(/^(给|致)\s*/, "").trim(), msg: kv[2].trim(), badge: null });
+        }
+        if (cur && cur.recipient) parsed.push(cur);
+        return parsed.slice(0, 12);
+      }
+
+      document.getElementById("parsePasteBtn").addEventListener("click", () => {
+        const items = parseBulkText(pasteInput.value);
+        if (!items.length) {
+          setBatchStatus("未识别出格式，请用「名字：祝福语」或「给名字」换行格式", "err");
+          return;
+        }
+        batchList.innerHTML = "";
+        items.forEach((it) => addBatchRow(it.recipient, it.msg, it.badge));
+        pasteBox.classList.remove("open");
+        setBatchStatus(`✨ 已智能识别 ${items.length} 份祝福，核对后点右侧按钮一次保存`, "ok");
+      });
+
+      submitBatchBtn.addEventListener("click", async () => {
+        const items = [...batchList.querySelectorAll(".batch-row")].map((r) => ({
+          badge: r.dataset.badge,
+          recipient: r.querySelector("input").value.trim(),
+          msg: r.querySelector("textarea").value.trim() || defaultMsg
+        })).filter((it) => it.recipient);
+
+        if (!items.length) { setBatchStatus("请至少填写一位收件人名字", "err"); return; }
+
+        submitBatchBtn.disabled = true; submitBatchBtn.textContent = "批量保存中…";
+        try {
+          const r = await fetch(`${WISHES_API}/api/envelopes/batch`, {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ sender: batchSender.value.trim(), theme: currentThemeKey, items })
+          });
+          const d = await r.json();
+          if (!d?.created?.length) {
+            const reason = d?.skipped?.map((s) => `${s.recipient || "空行"}(${s.reason})`).join("、") || d?.error || "保存失败";
+            setBatchStatus(`未新增：${reason}`, "err");
+            return;
+          }
+
+          envelopes = [...d.created];
+          batchCodes = d.created.map((c) => c.code);
+          rebuildTreeEnvelopes();
+
+          const skipText = d.skipped_count ? `（跳过 ${d.skipped_count} 份：${d.skipped.map((s) => s.recipient).join("、")}）` : "";
+          resultHeadline.textContent = `✅ 已一次保存 ${d.created_count} 份祝福并挂到同一棵树上！${skipText}`;
+          singleUrlRow.style.display = "none";
+          resComboUrl.textContent = d.combined_url;
+          comboRow.style.display = "flex";
+          sendResult.classList.add("show");
+          setBatchStatus(`✓ 全部完成，合集短码：${batchCodes.join(",")}`, "ok");
+          spawnBurst(width * 0.5, height * 0.36, null, 42);
+          showToast(`已挂上 ${d.created_count} 封祝福 🎄`);
+        } catch {
+          setBatchStatus("网络异常，请稍后再试", "err");
+        } finally {
+          submitBatchBtn.disabled = false; submitBatchBtn.textContent = "全部保存并生成合集";
+        }
+      });
+
       document.getElementById("btnSend").addEventListener("click", () => {
         sendResult.classList.remove("show");
+        singleUrlRow.style.display = "flex";
+        resultHeadline.textContent = "✅ 已永久保存并挂到树上！";
         setPairStatus("");
+        setBatchStatus("");
         openModal("sendModal");
       });
 
