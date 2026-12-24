@@ -667,7 +667,8 @@
     (() => {
       const FC_HOST = "xmas-tree-api-kyvkvulpzw.cn-hangzhou.fcapp.run";
       const WISHES_API = location.hostname === FC_HOST ? "" : "https://" + FC_HOST;
-      const WISHES_API_BACKUP = "https://api.qigedandan.dpdns.org";
+      // 数据已搬到阿里云 OSS，Cloudflare(D1) 那份变旧了，不再做备援
+      const WISHES_API_BACKUP = null;
       // 国内主走阿里云 FC 代理（移动网络直连 Cloudflare 会被 reset）；FC 不通再回落 CF 原站
       async function apiFetch(path, opts = {}) {
         let lastErr;
@@ -676,7 +677,7 @@
           { base: WISHES_API, timeout: 9000 },
           { base: WISHES_API, timeout: 9000 },
           { base: WISHES_API_BACKUP, timeout: 4000 }
-        ];
+        ].filter((t) => t.base !== null && t.base !== undefined);
         for (let i = 0; i < tries.length; i++) {
           try {
             if (opts.signal) return await fetch(tries[i].base + path, opts);
