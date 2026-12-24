@@ -1669,12 +1669,35 @@
         if (!recipient) { setPairStatus("请填写收件人名字", "err"); inputRecipient.focus(); return; }
         submitEnvelope.disabled = true; submitEnvelope.textContent = "保存中…";
         try {
-          const r = await fetch(`${WISHES_API}/api/envelopes`, {
-            method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ recipient, sender, msg, theme: currentThemeKey, badge: selectedBadge })
-          });
-          const d = await r.json();
-          if (r.status === 409 && d?.duplicate) { setPairStatus(`⚠ ${d.error}`, "err"); showToast("同署名已发过，换个署名试试"); return; }
+          let r = null, d = null;
+          for (let attempt = 0; attempt < 3; attempt++) {
+            try {
+              const ctl = new AbortController();
+              const timer = setTimeout(() => ctl.abort(), 15000);
+              r = await fetch(`${WISHES_API}/api/envelopes`, {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ recipient, sender, msg, theme: currentThemeKey, badge: selectedBadge }),
+                signal: ctl.signal
+              });
+              clearTimeout(timer);
+              d = await r.json();
+              break;
+            } catch (err) {
+              if (attempt === 2) throw err;
+              setPairStatus("网络有点慢，正在重试…", "");
+              await new Promise((res) => setTimeout(res, 1200 * (attempt + 1)));
+            }
+          }
+          if (r.status === 409 && d?.duplicate) {
+            // 上一次请求其实可能已经成功了：把已有信封的链接直接给出来，别让用户以为是失败
+            const base0 = `${location.origin}${location.pathname}`;
+            resSingleUrl.textContent = `${base0}?to=${encodeURIComponent(d.existing_code || "")}`;
+            if (d.existing_code) batchCodes.push(d.existing_code);
+            sendResult.classList.add("show");
+            setPairStatus(`✓ 这封信之前已经挂好了（短码 ${d.existing_code}），链接在下面`, "ok");
+            showToast("已经挂好啦，用下面的链接");
+            return;
+          }
           if (!r.ok || !d?.ok) { setPairStatus(d?.error || "保存失败，请重试", "err"); return; }
 
           // Add straight onto current tree & batch list
