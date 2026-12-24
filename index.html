@@ -287,86 +287,388 @@
     }
     .mini-btn:hover { background: rgba(255, 255, 255, 0.2); }
 
-    /* Reader Card Modal */
+    /* Reader Card Modal — Boutique Ivory Cotton-Linen Christmas Letter */
+    #readerModal {
+      background: rgba(3, 8, 16, 0.58);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
     .reader-card {
-      text-align: center; padding: 34px 28px 26px; border-radius: 26px;
-      border-color: var(--card-border, rgba(255, 220, 180, 0.36));
+      position: relative;
+      width: min(92vw, 448px);
+      padding: 0;
+      border-radius: 22px;
+      border: 1px solid rgba(212, 175, 102, 0.62);
       background:
-        radial-gradient(ellipse at 50% -18%, var(--card-glow, rgba(255, 190, 110, 0.26)), transparent 62%),
-        linear-gradient(160deg, rgba(20, 52, 36, 0.97), rgba(8, 22, 15, 0.99));
-      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.72), 0 0 64px var(--card-glow, rgba(255, 200, 120, 0.18)), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+        radial-gradient(ellipse at 50% 0%, rgba(255, 246, 224, 0.92), transparent 58%),
+        radial-gradient(ellipse at 100% 100%, rgba(226, 200, 152, 0.28), transparent 55%),
+        radial-gradient(ellipse at 0% 100%, rgba(216, 224, 212, 0.2), transparent 50%),
+        repeating-radial-gradient(circle at 17% 29%, rgba(150, 118, 70, 0.018) 0 1px, transparent 1px 4px),
+        linear-gradient(168deg, #fffdf8 0%, #f9f1e2 56%, #f0e3c8 100%);
+      color: #2f2318;
+      text-align: center;
+      box-shadow:
+        0 34px 90px rgba(0, 0, 0, 0.68),
+        0 0 60px rgba(245, 204, 128, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -18px 36px rgba(176, 138, 76, 0.1);
       overflow: hidden;
     }
-    .reader-card::before {
-      content: ""; position: absolute; top: 0; left: 12%; right: 12%; height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
-      opacity: 0.6; pointer-events: none;
+
+    /* Double antique gold-foil stationery frame */
+    .reader-frame {
+      position: relative;
+      margin: 10px;
+      padding: 26px 24px 20px;
+      border-radius: 14px;
+      border: 1px solid rgba(188, 148, 78, 0.42);
+      box-shadow: inset 0 0 0 3px rgba(255, 250, 240, 0.42), inset 0 0 0 4px rgba(188, 148, 78, 0.16);
     }
-    .reader-close { position: absolute; top: 14px; right: 14px; z-index: 2; }
+
+    /* Subtle festive top holly ribbon strip */
+    .reader-ribbon {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 5px;
+      background: repeating-linear-gradient(
+        -45deg,
+        #9e2a2f 0 12px,
+        #b83a3e 12px 16px,
+        #d6b267 16px 20px,
+        #1e4d38 20px 32px
+      );
+      opacity: 0.92;
+      pointer-events: none;
+    }
+
+    /* Delicate corner pine & gold ornaments */
+    .reader-corner {
+      position: absolute;
+      width: 58px;
+      height: 58px;
+      pointer-events: none;
+      opacity: 0.9;
+    }
+    .reader-corner.tl { top: 2px; left: 2px; }
+    .reader-corner.bl { bottom: 0; left: 2px; transform: scaleY(-1); opacity: 0.52; }
+    .reader-corner.br { bottom: 0; right: 2px; transform: scale(-1); opacity: 0.52; }
+
+    .reader-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      z-index: 5;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(154, 120, 72, 0.28);
+      background: rgba(255, 250, 242, 0.8);
+      color: #70553a;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+    .reader-close:hover {
+      background: #9e2a2f;
+      border-color: #9e2a2f;
+      color: #fffaf0;
+      transform: rotate(90deg);
+    }
+
+    /* Sculpted crimson wax seal badge */
+    .reader-seal-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+    .reader-seal-wrap::before {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 1px dashed rgba(188, 148, 78, 0.45);
+      pointer-events: none;
+    }
     .reader-badge {
-      position: relative; display: inline-flex; align-items: center; justify-content: center;
-      width: 66px; height: 66px; border-radius: 50%; font-size: 32px; margin-bottom: 14px;
-      background: radial-gradient(circle at 34% 26%, rgba(255, 246, 214, 0.35), rgba(255, 210, 130, 0.08) 62%), rgba(120, 30, 20, 0.5);
-      border: 1px solid rgba(255, 216, 140, 0.55);
-      box-shadow: 0 0 30px rgba(255, 170, 90, 0.32), inset 0 1px 2px rgba(255, 240, 200, 0.3);
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      font-size: 30px;
+      background:
+        radial-gradient(circle at 32% 28%, #e0615d 0%, #b32c31 38%, #7d191e 85%, #5c1014 100%);
+      border: 2px solid rgba(242, 206, 134, 0.72);
+      box-shadow:
+        0 8px 20px rgba(110, 22, 26, 0.34),
+        0 2px 6px rgba(0, 0, 0, 0.18),
+        inset 0 2px 5px rgba(255, 220, 198, 0.42),
+        inset 0 -3px 7px rgba(60, 8, 12, 0.55);
     }
-    .reader-to { position: relative; font-family: "Georgia", "Songti SC", "STSong", serif; font-size: 23px; font-weight: 500; color: var(--card-accent, var(--accent)); letter-spacing: 0.08em; }
-    .reader-from { position: relative; margin-top: 6px; font-size: 11px; color: var(--ui-muted); letter-spacing: 0.16em; opacity: 0.8; }
-    .reader-divider { position: relative; display: flex; align-items: center; justify-content: center; margin: 15px auto 16px; width: 130px; }
-    .reader-divider::before, .reader-divider::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--card-accent, var(--accent))); opacity: 0.45; }
-    .reader-divider::after { background: linear-gradient(90deg, var(--card-accent, var(--accent)), transparent); }
-    .reader-divider span { margin: 0 9px; font-size: 9px; color: var(--card-accent, var(--accent)); opacity: 0.8; }
+
+    .reader-kicker {
+      position: relative;
+      font-family: "Georgia", "Palatino Linotype", serif;
+      font-size: 10.5px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: #a67c3b;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .reader-to {
+      position: relative;
+      font-family: "Georgia", "Songti SC", "STSong", serif;
+      font-size: 24px;
+      font-weight: 600;
+      color: #193f2e;
+      letter-spacing: 0.08em;
+      line-height: 1.25;
+    }
+
+    .reader-from {
+      position: relative;
+      margin-top: 5px;
+      font-size: 12px;
+      color: #7d6245;
+      letter-spacing: 0.12em;
+    }
+
+    .reader-divider {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 13px auto 14px;
+      width: 156px;
+    }
+    .reader-divider::before,
+    .reader-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(182, 138, 66, 0.65));
+    }
+    .reader-divider::after {
+      background: linear-gradient(90deg, rgba(182, 138, 66, 0.65), transparent);
+    }
+    .reader-divider span {
+      margin: 0 9px;
+      font-size: 11px;
+      color: #a83236;
+      opacity: 0.85;
+    }
+
+    /* Ruled stationery letter body */
     .reader-paper {
-      position: relative; text-align: left; margin: 0 0 14px; padding: 22px 20px 20px; border-radius: 16px;
-      background: linear-gradient(170deg, #fffaf0 0%, #fbf1de 100%);
-      border: 1px solid rgba(196, 154, 88, 0.35);
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      position: relative;
+      text-align: left;
+      margin: 0 0 12px;
+      padding: 18px 18px 14px;
+      border-radius: 12px;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0,
+          transparent 31px,
+          rgba(182, 144, 84, 0.11) 31px,
+          rgba(182, 144, 84, 0.11) 32px
+        ),
+        rgba(255, 253, 248, 0.68);
+      border: 1px solid rgba(188, 152, 92, 0.24);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
     }
     .reader-paper::before {
-      content: "\201C"; position: absolute; top: -4px; left: 10px; font-family: Georgia, serif;
-      font-size: 46px; line-height: 1; color: #c0392b; opacity: 0.35; pointer-events: none;
+      content: "\201C";
+      position: absolute;
+      top: -2px;
+      left: 10px;
+      font-family: Georgia, serif;
+      font-size: 42px;
+      line-height: 1;
+      color: #b53439;
+      opacity: 0.26;
+      pointer-events: none;
     }
     .reader-text {
-      position: relative; margin-top: 6px; font-size: 16.5px; line-height: 1.92; letter-spacing: 0.01em;
-      color: #3a2b18; user-select: text; -webkit-user-select: text; white-space: pre-wrap;
+      position: relative;
+      margin-top: 6px;
+      font-size: 16px;
+      line-height: 2;
+      letter-spacing: 0.02em;
+      color: #342417;
+      user-select: text;
+      -webkit-user-select: text;
+      white-space: pre-wrap;
     }
-    .reader-meta { position: relative; font-size: 11px; letter-spacing: 0.16em; color: rgba(255, 229, 180, 0.5); margin-bottom: 16px; }
+    .reader-meta {
+      position: relative;
+      text-align: right;
+      margin-top: 8px;
+      font-family: "Georgia", "Palatino Linotype", serif;
+      font-style: italic;
+      font-size: 11.5px;
+      letter-spacing: 0.12em;
+      color: #937652;
+    }
     .reader-meta:empty { display: none; }
-    .reader-reactions { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 6px; }
+
+    /* Reaction buttons matched to cream/pine/crimson stationery */
+    .reader-reactions {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      margin: 12px 0 8px;
+    }
     .like-btn {
-      display: inline-flex; align-items: center; gap: 6px; padding: 6px 15px;
-      border-radius: 999px; border: 1px solid rgba(255, 150, 130, 0.42);
-      background: rgba(180, 40, 34, 0.28); color: #ffd7c9;
-      font-family: inherit; font-size: 12.5px; cursor: pointer;
-      transition: transform 0.15s ease, background 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(178, 52, 56, 0.34);
+      background: linear-gradient(180deg, #fff5f3, #fbe5e2);
+      color: #9e262b;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(158, 38, 43, 0.08);
+      transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
     }
-    .like-btn:hover { background: rgba(200, 50, 40, 0.42); transform: scale(1.04); }
+    .like-btn:hover {
+      background: linear-gradient(180deg, #b83238, #942026);
+      border-color: #942026;
+      color: #fffaf4;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(158, 38, 43, 0.28);
+    }
+
+    .reader-share-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(174, 136, 72, 0.38);
+      background: linear-gradient(180deg, #fffdf8, #f3e8d2);
+      color: #214a37;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(130, 96, 44, 0.08);
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .reader-share-btn:hover {
+      background: #1f4c38;
+      border-color: #1f4c38;
+      color: #fff3d6;
+      transform: translateY(-1px);
+    }
+
+    /* Reply strip styled like stitched note */
     .reply-box {
-      position: relative; text-align: left; padding: 14px 2px 0; margin: 8px 0 12px;
-      border-top: 1px solid rgba(255, 216, 140, 0.16);
+      position: relative;
+      text-align: left;
+      padding: 12px 0 2px;
+      margin: 10px 0 8px;
+      border-top: 1px dashed rgba(178, 140, 78, 0.36);
     }
-    .reply-saved { font-size: 12.8px; color: #ffe7b8; line-height: 1.6; }
-    .reply-form { display: flex; gap: 8px; }
+    .reply-saved {
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(29, 76, 56, 0.08);
+      border: 1px solid rgba(29, 76, 56, 0.2);
+      font-size: 12.8px;
+      color: #1c4432;
+      line-height: 1.65;
+    }
+    .reply-form { display: flex; gap: 7px; }
     .reply-form input {
-      flex: 1; height: 36px; border-radius: 11px; border: 1px solid rgba(255, 216, 140, 0.2);
-      background: rgba(255, 245, 225, 0.07); color: #fff7e8; font-family: inherit; font-size: 12.5px;
-      padding: 0 11px; outline: none; user-select: text; -webkit-user-select: text;
+      flex: 1;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid rgba(176, 140, 82, 0.36);
+      background: rgba(255, 253, 248, 0.88);
+      color: #342417;
+      font-family: inherit;
+      font-size: 12.5px;
+      padding: 0 11px;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
     }
-    .reply-form input::placeholder { color: rgba(255, 236, 200, 0.42); }
-    .reply-form input:focus { border-color: var(--card-accent, var(--accent)); background: rgba(255, 255, 255, 0.07); }
-    @keyframes readerRise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-    .modal-backdrop.open .reader-card > * { animation: readerRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .modal-backdrop.open .reader-card > *:nth-child(2) { animation-delay: 0.03s; }
-    .modal-backdrop.open .reader-card > *:nth-child(3) { animation-delay: 0.07s; }
-    .modal-backdrop.open .reader-card > *:nth-child(4) { animation-delay: 0.1s; }
-    .modal-backdrop.open .reader-card > *:nth-child(5) { animation-delay: 0.13s; }
-    .modal-backdrop.open .reader-card > *:nth-child(6) { animation-delay: 0.16s; }
-    .modal-backdrop.open .reader-card > *:nth-child(7) { animation-delay: 0.22s; }
-    .modal-backdrop.open .reader-card > *:nth-child(8) { animation-delay: 0.26s; }
-    .modal-backdrop.open .reader-card > *:nth-child(9) { animation-delay: 0.3s; }
-    @media (max-width: 420px) {
-      .reader-card { padding: 28px 18px 22px; }
-      .reader-text { font-size: 15.5px; }
+    .reply-form input::placeholder { color: rgba(125, 98, 69, 0.58); }
+    .reply-form input:focus {
+      border-color: #1f4c38;
+      background: #fff;
+      box-shadow: 0 0 0 2px rgba(31, 76, 56, 0.12);
+    }
+    .reply-form .mini-btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid #1b4633;
+      background: linear-gradient(180deg, #255a42, #183d2c);
+      color: #ffe7b8;
+      font-weight: 500;
+    }
+    .reply-form .mini-btn:hover {
+      background: linear-gradient(180deg, #2c6b4f, #1e4b37);
+    }
+
+    /* Footer Prev / Next stationery navigation */
+    #readerNav {
+      margin-top: 10px;
+      gap: 9px;
+    }
+    #readerNav .btn-secondary {
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid rgba(174, 136, 72, 0.36);
+      background: rgba(255, 252, 245, 0.72);
+      color: #214a37;
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+    #readerNav .btn-secondary:hover {
+      background: rgba(29, 76, 56, 0.1);
+      border-color: rgba(29, 76, 56, 0.42);
+    }
+
+    @keyframes readerRise {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: none; }
+    }
+    .modal-backdrop.open .reader-frame > * {
+      animation: readerRise 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .modal-backdrop.open .reader-frame > *:nth-child(2) { animation-delay: 0.04s; }
+    .modal-backdrop.open .reader-frame > *:nth-child(3) { animation-delay: 0.08s; }
+    .modal-backdrop.open .reader-frame > *:nth-child(4) { animation-delay: 0.11s; }
+    .modal-backdrop.open .reader-frame > *:nth-child(5) { animation-delay: 0.14s; }
+    .modal-backdrop.open .reader-frame > *:nth-child(6) { animation-delay: 0.18s; }
+    .modal-backdrop.open .reader-frame > *:nth-child(7) { animation-delay: 0.22s; }
+    .modal-backdrop.open .reader-frame > *:nth-child(8) { animation-delay: 0.26s; }
+
+    @media (max-width: 440px) {
+      .reader-frame { margin: 8px; padding: 22px 16px 16px; }
+      .reader-paper { padding: 15px 14px 12px; }
+      .reader-text { font-size: 15px; line-height: 1.92; }
       .reader-to { font-size: 21px; }
     }
 
@@ -674,26 +976,52 @@
     </div>
   </div>
 
-  <!-- Reader Modal (opens when clicking an envelope on the tree) -->
+  <!-- Reader Modal (Boutique Ivory Christmas Letter) -->
   <div class="modal-backdrop" id="readerModal" role="dialog" aria-modal="true" aria-labelledby="readerTo">
     <article class="modal reader-card" id="readerCard">
-      <button class="icon-close reader-close" data-close="readerModal" aria-label="关闭">✕</button>
-      <div class="reader-badge" id="readerBadge">🎄</div>
-      <h2 class="reader-to" id="readerTo">给 TA</h2>
-      <div class="reader-from" id="readerFrom">来自 匿名好友</div>
-      <div class="reader-divider"><span>✦</span></div>
-      <div class="reader-paper">
-        <p class="reader-text" id="readerText"></p>
-      </div>
-      <div class="reader-meta" id="readerMeta"></div>
-      <div class="reader-reactions">
-        <button class="like-btn" id="likeBtn">❤️ 收到温暖 <span id="likeCount">0</span></button>
-        <button class="mini-btn" id="copyCurrentUrl" style="padding:6px 12px; border-radius:999px;">分享此信封</button>
-      </div>
-      <div class="reply-box" id="replyBox"></div>
-      <div class="modal-actions" id="readerNav" style="margin-top:8px;">
-        <button class="btn-secondary" id="prevEnv">← 上一封</button>
-        <button class="btn-secondary" id="nextEnv">下一封 →</button>
+      <div class="reader-ribbon" aria-hidden="true"></div>
+      <button class="reader-close" data-close="readerModal" aria-label="关闭">✕</button>
+      <div class="reader-frame">
+        <!-- Delicate corner pine & holly sprigs -->
+        <svg class="reader-corner tl" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M6 6 C18 8, 28 16, 36 28" stroke="#23543d" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M12 8 C10 17, 16 25, 22 20 C19 13, 15 9, 12 8Z" fill="#2c664a" opacity="0.88"/>
+          <path d="M22 14 C27 12, 34 15, 32 22 C26 22, 23 19, 22 14Z" fill="#1e4b36" opacity="0.85"/>
+          <path d="M8 18 C14 20, 17 27, 13 33 C8 30, 6 23, 8 18Z" fill="#285d43" opacity="0.82"/>
+          <circle cx="17" cy="14" r="3.1" fill="#b32c31"/>
+          <circle cx="22.5" cy="17.5" r="2.7" fill="#c93b40"/>
+          <circle cx="15.5" cy="19.5" r="2.5" fill="#992227"/>
+          <circle cx="16.2" cy="13.1" r="0.9" fill="#ffd9d9" opacity="0.8"/>
+          <path d="M40 12 l1.2 3 3 1.2 -3 1.2 -1.2 3 -1.2 -3 -3 -1.2 3 -1.2z" fill="#c79e4f" opacity="0.85"/>
+        </svg>
+        <svg class="reader-corner br" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M6 6 C18 8, 28 16, 36 28" stroke="#23543d" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M12 8 C10 17, 16 25, 22 20 C19 13, 15 9, 12 8Z" fill="#2c664a" opacity="0.72"/>
+          <path d="M22 14 C27 12, 34 15, 32 22 C26 22, 23 19, 22 14Z" fill="#1e4b36" opacity="0.68"/>
+          <circle cx="17" cy="14" r="2.8" fill="#b32c31" opacity="0.85"/>
+          <circle cx="22" cy="17.5" r="2.2" fill="#c93b40" opacity="0.8"/>
+        </svg>
+
+        <div class="reader-seal-wrap">
+          <div class="reader-badge" id="readerBadge">🎄</div>
+        </div>
+        <div class="reader-kicker">MERRY CHRISTMAS</div>
+        <h2 class="reader-to" id="readerTo">给 TA</h2>
+        <div class="reader-from" id="readerFrom">来自 匿名好友</div>
+        <div class="reader-divider"><span>❦</span></div>
+        <div class="reader-paper">
+          <p class="reader-text" id="readerText"></p>
+          <div class="reader-meta" id="readerMeta"></div>
+        </div>
+        <div class="reader-reactions">
+          <button class="like-btn" id="likeBtn">❤️ 收到温暖 <span id="likeCount">0</span></button>
+          <button class="reader-share-btn" id="copyCurrentUrl">分享此信封</button>
+        </div>
+        <div class="reply-box" id="replyBox"></div>
+        <div class="modal-actions" id="readerNav">
+          <button class="btn-secondary" id="prevEnv">← 上一封</button>
+          <button class="btn-secondary" id="nextEnv">下一封 →</button>
+        </div>
       </div>
     </article>
   </div>
