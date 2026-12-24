@@ -755,6 +755,26 @@
       background: rgba(255, 252, 245, 0.6);
     }
 
+    /* Clear pre-submit info note inside compose modal */
+    .compose-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      margin: -4px 0 13px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: rgba(29, 76, 56, 0.07);
+      border: 1px solid rgba(29, 76, 56, 0.18);
+      color: #214a37;
+      font-size: 12px;
+      line-height: 1.55;
+      letter-spacing: 0.015em;
+    }
+    .compose-note strong {
+      color: #163d2c;
+      font-weight: 600;
+    }
+
     /* Single / Batch tabs inside Send Modal */
     .mode-tabs {
       display: flex; gap: 6px; padding: 4px; border-radius: 12px;
@@ -946,6 +966,11 @@
         <button type="button" class="mode-tab" data-mode="batch">批量写多份（一次搞定）</button>
       </div>
 
+      <div class="compose-note">
+        <span>📌</span>
+        <span>祝福会<strong>永久保存</strong>在云端圣诞树上，提交后<strong>自动生成专属链接</strong>，可直接发给好友（TA 也可在「查收」里输入名字找到）</span>
+      </div>
+
       <!-- Single pane -->
       <div id="singlePane">
         <div class="field-row">
@@ -974,8 +999,7 @@
           </div>
         </div>
         <div class="modal-actions">
-          <button class="btn-secondary" id="copyRawLink">纯参数链接</button>
-          <button class="btn-primary" id="submitEnvelope">保存并挂上树</button>
+          <button class="btn-primary" id="submitEnvelope">保存祝福并生成分享链接</button>
         </div>
       </div>
 
@@ -1006,7 +1030,7 @@
       </div>
 
       <div class="result-box" id="sendResult">
-        <div style="color:#1b543a; font-weight:600;" id="resultHeadline">✅ 已永久保存并挂到树上！</div>
+        <div style="color:#1b543a; font-weight:600;" id="resultHeadline">✅ 已永久保存！复制链接发给朋友就能打开</div>
         <div class="result-row" id="singleUrlRow">
           <span class="result-url" id="resSingleUrl"></span>
           <button class="mini-btn" id="copySingleUrl">复制单封</button>
@@ -2195,7 +2219,7 @@
           spawnBurst(width * 0.5, height * 0.36, null, 34);
           showToast("信封已永久挂上树 ✨");
         } catch { setPairStatus("网络异常，请稍后再试", "err"); }
-        finally { submitEnvelope.disabled = false; submitEnvelope.textContent = "保存并挂上树"; }
+        finally { submitEnvelope.disabled = false; submitEnvelope.textContent = "保存祝福并生成分享链接"; }
       });
 
       document.getElementById("copySingleUrl").addEventListener("click", () => copyText(resSingleUrl.textContent, "单封链接已复制"));
@@ -2206,15 +2230,6 @@
         inputRecipient.focus();
       });
       document.getElementById("viewTreeNow").addEventListener("click", () => { syncUrlToEnvelopes(); closeAllModals(); });
-      document.getElementById("copyRawLink").addEventListener("click", () => {
-        const rec = inputRecipient.value.trim(), msg = inputMsg.value.trim() || defaultMsg, sen = inputSender.value.trim();
-        const url = new URL(location.href); url.search = "";
-        if (rec) url.searchParams.set("to", rec);
-        if (sen) url.searchParams.set("from", sen);
-        url.searchParams.set("msg", msg);
-        if (currentThemeKey !== "classic") url.searchParams.set("theme", currentThemeKey);
-        copyText(url.toString(), "纯参数链接已复制");
-      });
 
       // ---------- Inbox Modal ----------
       let lastInbox = [];
