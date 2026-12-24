@@ -665,7 +665,25 @@
 
   <script>
     (() => {
-      const WISHES_API = "https://api.qigedandan.dpdns.org";
+      const WISHES_API = "https://xmas-tree-api-kyvkvulpzw.cn-hangzhou.fcapp.run";
+      const WISHES_API_BACKUP = "https://api.qigedandan.dpdns.org";
+      // 国内主走阿里云 FC 代理（移动网络直连 Cloudflare 会被 reset）；FC 不通再回落 CF 原站
+      async function apiFetch(path, opts = {}) {
+        let lastErr;
+        const bases = [WISHES_API, WISHES_API_BACKUP];
+        for (let i = 0; i < bases.length; i++) {
+          try {
+            if (opts.signal) return await fetch(bases[i] + path, opts);
+            const ctl = new AbortController();
+            const timer = setTimeout(() => ctl.abort(), 12000);
+            const res = await fetch(bases[i] + path, { ...opts, signal: ctl.signal });
+            clearTimeout(timer);
+            if (res.status >= 500 && i === 0) { lastErr = new Error("server " + res.status); continue; }
+            return res;
+          } catch (err) { lastErr = err; }
+        }
+        throw lastErr || new Error("network error");
+      }
       const BADGES = ["🎄", "🎅", "🍑", "🎁", "⛄", "⭐", "❤️", "🦌", "✨", "🔔", "🧣", "❄️"];
       const ORB_PALETTES = [
         { accent: "#9be0ff", border: "rgba(155,224,255,0.48)", glow: "rgba(116,208,255,0.42)", bg: "rgba(14,38,62,0.8)", orb: "#4da3d9" },
@@ -904,7 +922,7 @@
           return;
         }
         try {
-          const res = await fetch(`${WISHES_API}/api/envelopes?to=${encodeURIComponent(rawTo)}`);
+          const res = await apiFetch(`/api/envelopes?to=${encodeURIComponent(rawTo)}`);
           if (res.status === 404) {
             showToast(`未找到「${rawTo}」的祝福信封`);
             return;
@@ -1376,7 +1394,7 @@
             if (!reply) return;
             btn.disabled = true;
             try {
-              const r = await fetch(`${WISHES_API}/api/envelopes/${encodeURIComponent(env.code)}/reply`, {
+              const r = await apiFetch(`/api/envelopes/${encodeURIComponent(env.code)}/reply`, {
                 method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reply })
               });
               const d = await r.json();
@@ -1421,7 +1439,7 @@
 
         // Record open subtly
         if (env.code) {
-          fetch(`${WISHES_API}/api/envelopes/${encodeURIComponent(env.code)}/open`, { method: "POST" })
+          apiFetch(`/api/envelopes/${encodeURIComponent(env.code)}/open`, { method: "POST" })
             .then((r) => r.json())
             .then((d) => {
               if (d?.ok) {
@@ -1436,7 +1454,7 @@
         const env = envelopes[activeEnvIdx];
         if (!env || !env.code) { showToast("已收到这份温暖 ❤️"); return; }
         try {
-          const r = await fetch(`${WISHES_API}/api/envelopes/${encodeURIComponent(env.code)}/like`, { method: "POST" });
+          const r = await apiFetch(`/api/envelopes/${encodeURIComponent(env.code)}/like`, { method: "POST" });
           const d = await r.json();
           if (d?.ok) { env.likes = d.likes; likeCount.textContent = String(d.likes); spawnBurst(width * 0.5, height * 0.55, ["#ffb3c6", "#ff6b8b", "#fff"], 22); }
           else showToast(d?.error || "点太快啦");
@@ -1490,7 +1508,7 @@
         if (!rec) { setPairStatus(""); return; }
         checkTimer = setTimeout(async () => {
           try {
-            const r = await fetch(`${WISHES_API}/api/envelopes/check?recipient=${encodeURIComponent(rec)}&sender=${encodeURIComponent(sen)}`);
+            const r = await apiFetch(`/api/envelopes/check?recipient=${encodeURIComponent(rec)}&sender=${encodeURIComponent(sen)}`);
             const d = await r.json();
             if (!d?.ok) return;
             if (d.duplicate_pair) {
@@ -1624,7 +1642,7 @@
 
         submitBatchBtn.disabled = true; submitBatchBtn.textContent = "批量保存中…";
         try {
-          const r = await fetch(`${WISHES_API}/api/envelopes/batch`, {
+          const r = await apiFetch(`/api/envelopes/batch`, {
             method: "POST", headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ sender: batchSender.value.trim(), theme: currentThemeKey, items })
           });
@@ -1674,7 +1692,7 @@
             try {
               const ctl = new AbortController();
               const timer = setTimeout(() => ctl.abort(), 15000);
-              r = await fetch(`${WISHES_API}/api/envelopes`, {
+              r = await apiFetch(`/api/envelopes`, {
                 method: "POST", headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ recipient, sender, msg, theme: currentThemeKey, badge: selectedBadge }),
                 signal: ctl.signal
@@ -1755,7 +1773,7 @@
         inboxList.innerHTML = `<div class="inbox-empty">正在帮「${name}」翻找信封…</div>`;
         inboxActions.style.display = "none";
         try {
-          const r = await fetch(`${WISHES_API}/api/inbox?name=${encodeURIComponent(name)}`);
+          const r = await apiFetch(`/api/inbox?name=${encodeURIComponent(name)}`);
           const d = await r.json();
           if (!d?.ok || !d.count) {
             inboxList.innerHTML = `<div class="inbox-empty">暂时还没有人给「${name}」寄信封<br/>快叫朋友点「写祝福」给你挂一个吧 🎄</div>`;
