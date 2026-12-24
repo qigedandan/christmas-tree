@@ -904,6 +904,27 @@
         updateHeaderFromEnvelopes();
       }
 
+      const MAX_TREE_ENVELOPES_UI = 12;
+      // 往树上追加信（按 code 去重，不覆盖已挂的），返回挂上/重复/超额数量
+      function addEnvelopesToTree(incoming) {
+        const seen = new Set(envelopes.map((e) => e.code).filter(Boolean));
+        const fresh = (incoming || []).filter((e) => e && e.code && !seen.has(e.code));
+        const room = Math.max(0, MAX_TREE_ENVELOPES_UI - envelopes.length);
+        const add = fresh.slice(0, room);
+        if (add.length) {
+          envelopes = envelopes.concat(add);
+          rebuildTreeEnvelopes();
+          syncUrlToEnvelopes();
+        }
+        return { added: add.length, dup: (incoming || []).length - fresh.length, full: fresh.length - add.length };
+      }
+      function treeShareUrl() {
+        const url = new URL(window.location.href);
+        url.search = "";
+        url.searchParams.set("to", envelopes.map((e) => e.code).filter(Boolean).join(","));
+        if (currentThemeKey !== "classic") url.searchParams.set("theme", currentThemeKey);
+        return url.toString();
+      }
       function syncUrlToEnvelopes() {
         const codes = envelopes.map((e) => e.code).filter(Boolean);
         if (!codes.length) return;
@@ -1801,10 +1822,13 @@
             const msgEl = document.createElement("div"); msgEl.className = "inbox-item-msg"; msgEl.textContent = env.msg;
             item.append(head, msgEl);
             item.addEventListener("click", () => {
-              envelopes = [...lastInbox];
-              rebuildTreeEnvelopes();
-              syncUrlToEnvelopes();
-              openReader(idx);
+              const target = lastInbox[idx];
+              let i = envelopes.findIndex((e) => e.code === target.code);
+              if (i < 0) {
+                addEnvelopesToTree([target]);
+                i = envelopes.findIndex((e) => e.code === target.code);
+              }
+              if (i >= 0) openReader(i);
             });
             inboxList.appendChild(item);
           });
@@ -1814,15 +1838,19 @@
         }
       });
 
-      document.getElementById("copyInboxUrl").addEventListener("click", () => copyText(lastInboxUrl, "你的专属合集树链接已复制"));
+      document.getElementById("copyInboxUrl").addEventListener("click", () => copyText(treeShareUrl() || lastInboxUrl, "树上所有信封的合集链接已复制"));
       document.getElementById("hangAllInbox").addEventListener("click", () => {
         if (!lastInbox.length) return;
-        envelopes = [...lastInbox];
-        rebuildTreeEnvelopes();
-        syncUrlToEnvelopes();
+        const r = addEnvelopesToTree(lastInbox);
         closeAllModals();
-        spawnBurst(width * 0.5, height * 0.4, null, 40);
-        showToast(`已把 ${envelopes.length} 封祝福全部挂上树 🎄`);
+        if (r.added) {
+          spawnBurst(width * 0.5, height * 0.4, null, 40);
+          showToast(`已挂上 ${r.added} 封，树上共 ${envelopes.length} 封 🎄${r.full ? "（最多 12 封）" : ""}`);
+        } else if (r.full) {
+          showToast("树上最多挂 12 封啦");
+        } else {
+          showToast("这几封已经在树上啦 🎄");
+        }
       });
 
       // ---------- Theme / Snow / Pure / Fullscreen ----------
