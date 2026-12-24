@@ -820,10 +820,42 @@
       .batch-row textarea { grid-column: 1 / 4; height: 48px; }
     }
 
-    /* Auto-adapt modals to device Dark Mode (original midnight navy-blue & warm gold) */
-    @media (prefers-color-scheme: dark) {
-      .modal-backdrop { background: rgba(3, 8, 18, 0.62); }
-      .modal, .reader-card {
+    /* Top-right Day/Night mode toggle (auto-detects system, allows manual switch) */
+    .mode-toggle {
+      position: fixed;
+      top: max(18px, env(safe-area-inset-top, 18px));
+      right: max(18px, env(safe-area-inset-right, 18px));
+      z-index: 30;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(10, 20, 34, 0.56);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: rgba(255, 250, 240, 0.92);
+      font-family: inherit;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease, opacity 0.35s ease;
+    }
+    .mode-toggle:hover { background: rgba(255, 255, 255, 0.14); transform: translateY(-1px); }
+    .mode-toggle .icon { font-size: 14px; line-height: 1; }
+    body.ui-hidden .mode-toggle { opacity: 0; pointer-events: none; }
+    @media (max-width: 600px) {
+      .mode-toggle { width: 36px; padding: 0; justify-content: center; }
+      .mode-toggle .mode-label { display: none; }
+    }
+
+    /* Dark Mode modals (original midnight navy-blue & warm gold) */
+
+    html[data-mode="dark"] .modal-backdrop { background: rgba(3, 8, 18, 0.62); }
+    html[data-mode="dark"] .modal, html[data-mode="dark"] .reader-card {
         border-color: rgba(180, 210, 245, 0.22);
         background:
           radial-gradient(ellipse at 50% 0%, rgba(42, 82, 130, 0.36), transparent 58%),
@@ -835,7 +867,7 @@
           0 0 46px rgba(100, 156, 224, 0.12),
           inset 0 1px 0 rgba(255, 255, 255, 0.09);
       }
-      .reader-ribbon {
+    html[data-mode="dark"] .reader-ribbon {
         background: repeating-linear-gradient(
           -45deg,
           #9e2a2f 0 12px,
@@ -844,23 +876,23 @@
         );
         opacity: 0.85;
       }
-      .reader-frame {
+    html[data-mode="dark"] .reader-frame {
         border-color: rgba(186, 214, 245, 0.2);
         box-shadow: inset 0 0 0 3px rgba(12, 22, 38, 0.42), inset 0 0 0 4px rgba(246, 201, 110, 0.1);
       }
-      .modal-header { border-bottom-color: rgba(255, 255, 255, 0.12); }
-      .modal-title, .reader-to { color: #f6cf7d; }
-      .reader-kicker { color: #b8d2ee; }
-      .reader-from, .field label, .field-status, .inbox-empty { color: rgba(226, 236, 250, 0.72); }
-      .field-status.ok { color: #7ef0b8; }
-      .field-status.err { color: #ff9aa6; }
-      .icon-close, .reader-close {
+    html[data-mode="dark"] .modal-header { border-bottom-color: rgba(255, 255, 255, 0.12); }
+    html[data-mode="dark"] .modal-title, html[data-mode="dark"] .reader-to { color: #f6cf7d; }
+    html[data-mode="dark"] .reader-kicker { color: #b8d2ee; }
+    html[data-mode="dark"] .reader-from, html[data-mode="dark"] .field label, html[data-mode="dark"] .field-status, html[data-mode="dark"] .inbox-empty { color: rgba(226, 236, 250, 0.72); }
+    html[data-mode="dark"] .field-status.ok { color: #7ef0b8; }
+    html[data-mode="dark"] .field-status.err { color: #ff9aa6; }
+    html[data-mode="dark"] .icon-close, html[data-mode="dark"] .reader-close {
         border-color: rgba(255, 255, 255, 0.16);
         background: rgba(255, 255, 255, 0.08);
         color: rgba(235, 242, 255, 0.84);
       }
-      .icon-close:hover, .reader-close:hover { background: #a82e34; border-color: #a82e34; color: #fff; }
-      .reader-paper {
+    html[data-mode="dark"] .icon-close:hover, html[data-mode="dark"] .reader-close:hover { background: #a82e34; border-color: #a82e34; color: #fff; }
+    html[data-mode="dark"] .reader-paper {
         background:
           repeating-linear-gradient(
             to bottom,
@@ -873,82 +905,82 @@
         border-color: rgba(186, 214, 245, 0.18);
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
       }
-      .reader-paper::before { color: #f6cf7d; opacity: 0.34; }
-      .reader-text { color: rgba(248, 250, 255, 0.94); }
-      .reader-meta { color: rgba(206, 222, 242, 0.58); }
-      .reader-divider::before { background: linear-gradient(90deg, transparent, rgba(246, 201, 110, 0.48)); }
-      .reader-divider::after { background: linear-gradient(90deg, rgba(246, 201, 110, 0.48), transparent); }
-      .reader-divider span { color: #f6cf7d; }
-      .reader-corner { opacity: 0.55; }
+    html[data-mode="dark"] .reader-paper::before { color: #f6cf7d; opacity: 0.34; }
+    html[data-mode="dark"] .reader-text { color: rgba(248, 250, 255, 0.94); }
+    html[data-mode="dark"] .reader-meta { color: rgba(206, 222, 242, 0.58); }
+    html[data-mode="dark"] .reader-divider::before { background: linear-gradient(90deg, transparent, rgba(246, 201, 110, 0.48)); }
+    html[data-mode="dark"] .reader-divider::after { background: linear-gradient(90deg, rgba(246, 201, 110, 0.48), transparent); }
+    html[data-mode="dark"] .reader-divider span { color: #f6cf7d; }
+    html[data-mode="dark"] .reader-corner { opacity: 0.55; }
 
-      .field input, .field textarea, .inbox-search input, .reply-form input, .paste-box textarea, .batch-row input, .batch-row textarea {
+    html[data-mode="dark"] .field input, html[data-mode="dark"] .field textarea, html[data-mode="dark"] .inbox-search input, html[data-mode="dark"] .reply-form input, html[data-mode="dark"] .paste-box textarea, html[data-mode="dark"] .batch-row input, html[data-mode="dark"] .batch-row textarea {
         border-color: rgba(255, 255, 255, 0.15);
         background: rgba(255, 255, 255, 0.06);
         color: #f4f7fc;
         box-shadow: none;
       }
-      .field input::placeholder, .field textarea::placeholder, .inbox-search input::placeholder, .reply-form input::placeholder, .batch-row input::placeholder, .batch-row textarea::placeholder {
+    html[data-mode="dark"] .field input::placeholder, html[data-mode="dark"] .field textarea::placeholder, html[data-mode="dark"] .inbox-search input::placeholder, html[data-mode="dark"] .reply-form input::placeholder, html[data-mode="dark"] .batch-row input::placeholder, html[data-mode="dark"] .batch-row textarea::placeholder {
         color: rgba(210, 224, 242, 0.45);
       }
-      .field input:focus, .field textarea:focus, .inbox-search input:focus, .reply-form input:focus, .paste-box textarea:focus, .batch-row input:focus, .batch-row textarea:focus {
+    html[data-mode="dark"] .field input:focus, html[data-mode="dark"] .field textarea:focus, html[data-mode="dark"] .inbox-search input:focus, html[data-mode="dark"] .reply-form input:focus, html[data-mode="dark"] .paste-box textarea:focus, html[data-mode="dark"] .batch-row input:focus, html[data-mode="dark"] .batch-row textarea:focus {
         border-color: #f6c96e;
         background: rgba(255, 255, 255, 0.1);
         box-shadow: 0 0 0 3px rgba(246, 201, 110, 0.15);
       }
 
-      .mode-tabs { background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.12); }
-      .mode-tab { color: rgba(220, 232, 248, 0.68); }
-      .mode-tab.active { background: rgba(246, 201, 110, 0.2); color: #f6cf7d; box-shadow: inset 0 0 0 1px rgba(246, 201, 110, 0.34); }
-      .compose-note { background: rgba(96, 152, 220, 0.12); border-color: rgba(140, 190, 248, 0.24); color: #d6e6fa; }
-      .compose-note strong { color: #ffe3a8; }
-      .badge-opt, .batch-badge { border-color: rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.06); }
-      .badge-opt.active { border-color: #f6c96e; background: rgba(246, 201, 110, 0.2); box-shadow: 0 0 0 2px rgba(246, 201, 110, 0.18); }
-      .tpl-chip { border-color: rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.06); color: rgba(224, 236, 250, 0.78); }
-      .tpl-chip:hover { color: #ffe2a4; border-color: #f6c96e; background: rgba(246, 201, 110, 0.14); }
-      .paste-toggle { border-color: rgba(246, 201, 110, 0.32); background: rgba(255, 255, 255, 0.06); color: #f6cf7d; }
-      .paste-box { border-color: rgba(246, 201, 110, 0.3); background: rgba(255, 255, 255, 0.03); }
-      .batch-row { border-color: rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.04); box-shadow: none; }
-      .batch-del { color: rgba(224, 236, 250, 0.5); }
+    html[data-mode="dark"] .mode-tabs { background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.12); }
+    html[data-mode="dark"] .mode-tab { color: rgba(220, 232, 248, 0.68); }
+    html[data-mode="dark"] .mode-tab.active { background: rgba(246, 201, 110, 0.2); color: #f6cf7d; box-shadow: inset 0 0 0 1px rgba(246, 201, 110, 0.34); }
+    html[data-mode="dark"] .compose-note { background: rgba(96, 152, 220, 0.12); border-color: rgba(140, 190, 248, 0.24); color: #d6e6fa; }
+    html[data-mode="dark"] .compose-note strong { color: #ffe3a8; }
+    html[data-mode="dark"] .badge-opt, html[data-mode="dark"] .batch-badge { border-color: rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.06); }
+    html[data-mode="dark"] .badge-opt.active { border-color: #f6c96e; background: rgba(246, 201, 110, 0.2); box-shadow: 0 0 0 2px rgba(246, 201, 110, 0.18); }
+    html[data-mode="dark"] .tpl-chip { border-color: rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.06); color: rgba(224, 236, 250, 0.78); }
+    html[data-mode="dark"] .tpl-chip:hover { color: #ffe2a4; border-color: #f6c96e; background: rgba(246, 201, 110, 0.14); }
+    html[data-mode="dark"] .paste-toggle { border-color: rgba(246, 201, 110, 0.32); background: rgba(255, 255, 255, 0.06); color: #f6cf7d; }
+    html[data-mode="dark"] .paste-box { border-color: rgba(246, 201, 110, 0.3); background: rgba(255, 255, 255, 0.03); }
+    html[data-mode="dark"] .batch-row { border-color: rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.04); box-shadow: none; }
+    html[data-mode="dark"] .batch-del { color: rgba(224, 236, 250, 0.5); }
 
-      .btn-primary, .reply-form .mini-btn {
+    html[data-mode="dark"] .btn-primary, html[data-mode="dark"] .reply-form .mini-btn {
         background: linear-gradient(135deg, #f7d88b, #e3a744);
         border-color: #d69d3b; color: #211605;
         box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
       }
-      .btn-primary:hover, .reply-form .mini-btn:hover { background: linear-gradient(135deg, #fae09c, #eab256); }
-      .btn-secondary, #readerNav .btn-secondary, .reader-share-btn, .mini-btn {
+    html[data-mode="dark"] .btn-primary:hover, html[data-mode="dark"] .reply-form .mini-btn:hover { background: linear-gradient(135deg, #fae09c, #eab256); }
+    html[data-mode="dark"] .btn-secondary, html[data-mode="dark"] #readerNav .btn-secondary, html[data-mode="dark"] .reader-share-btn, html[data-mode="dark"] .mini-btn {
         background: rgba(255, 255, 255, 0.08);
         border-color: rgba(255, 255, 255, 0.18);
         color: #eef3fa;
       }
-      .btn-secondary:hover, #readerNav .btn-secondary:hover, .reader-share-btn:hover, .mini-btn:hover {
+    html[data-mode="dark"] .btn-secondary:hover, html[data-mode="dark"] #readerNav .btn-secondary:hover, html[data-mode="dark"] .reader-share-btn:hover, html[data-mode="dark"] .mini-btn:hover {
         background: rgba(255, 255, 255, 0.16);
         border-color: rgba(246, 201, 110, 0.42);
         color: #fff;
       }
-      .like-btn {
+    html[data-mode="dark"] .like-btn {
         border-color: rgba(255, 160, 180, 0.38);
         background: rgba(255, 120, 150, 0.15);
         color: #ffc2d1;
       }
-      .like-btn:hover { background: rgba(255, 120, 150, 0.3); color: #fff; }
-      .reply-box { border-top-color: rgba(255, 255, 255, 0.14); }
-      .reply-saved { background: rgba(96, 152, 220, 0.14); border-color: rgba(140, 190, 248, 0.26); color: #ffe7b8; }
-      .result-box { background: rgba(16, 42, 34, 0.52); border-color: rgba(126, 240, 184, 0.34); color: #d6fae6; }
-      .result-url { color: #f6cf7d; }
-      #resultHeadline { color: #9cf7cb !important; }
+    html[data-mode="dark"] .like-btn:hover { background: rgba(255, 120, 150, 0.3); color: #fff; }
+    html[data-mode="dark"] .reply-box { border-top-color: rgba(255, 255, 255, 0.14); }
+    html[data-mode="dark"] .reply-saved { background: rgba(96, 152, 220, 0.14); border-color: rgba(140, 190, 248, 0.26); color: #ffe7b8; }
+    html[data-mode="dark"] .result-box { background: rgba(16, 42, 34, 0.52); border-color: rgba(126, 240, 184, 0.34); color: #d6fae6; }
+    html[data-mode="dark"] .result-url { color: #f6cf7d; }
+    html[data-mode="dark"] #resultHeadline { color: #9cf7cb !important; }
 
-      .inbox-item {
+    html[data-mode="dark"] .inbox-item {
         border-color: rgba(255, 255, 255, 0.14);
         background: rgba(255, 255, 255, 0.06);
         color: #eef3fa;
         box-shadow: none;
       }
-      .inbox-item:hover { border-color: #f6c96e; background: rgba(255, 255, 255, 0.11); }
-      .inbox-item-head { color: #f6cf7d; }
-      .inbox-item-msg { color: rgba(224, 236, 250, 0.78); }
-      .inbox-empty { border-color: rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.04); }
-    }
+    html[data-mode="dark"] .inbox-item:hover { border-color: #f6c96e; background: rgba(255, 255, 255, 0.11); }
+    html[data-mode="dark"] .inbox-item-head { color: #f6cf7d; }
+    html[data-mode="dark"] .inbox-item-msg { color: rgba(224, 236, 250, 0.78); }
+    html[data-mode="dark"] .inbox-empty { border-color: rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.04); }
+    
 
     /* Toast */
     .toast {
@@ -969,9 +1001,22 @@
       .wish-tag { padding: 4px 10px; font-size: 11.5px; }
     }
   </style>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("xmas_ui_mode");
+        var mode = (saved === "light" || saved === "dark")
+          ? saved
+          : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-mode", mode);
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
   <canvas id="scene" aria-label="互动 3D 圣诞祝福树"></canvas>
+
+  <button class="mode-toggle" id="modeToggle" type="button" aria-label="切换白天/夜间模式" title="切换白天 / 夜间卡片风格"><span class="icon" id="modeIcon">🌙</span><span class="mode-label" id="modeLabel">夜间</span></button>
 
   <div class="tags-layer" id="tagsLayer" aria-label="树上的祝福信封"></div>
 
@@ -2479,6 +2524,40 @@
         if (e.code === "Space") { e.preventDefault(); toggleMusic(); }
         else if (e.key === "h" || e.key === "H") togglePure();
         else if (["1", "2", "3", "4"].includes(e.key)) { currentThemeKey = themeOrder[Number(e.key) - 1]; applyThemeCSS(currentThemeKey); showToast(`已切换：${THEMES[currentThemeKey].name}`); }
+      });
+
+      // ---------- Day / Night Mode Toggle (auto-detect system first, manual override saved) ----------
+      const modeToggle = document.getElementById("modeToggle");
+      const modeIcon = document.getElementById("modeIcon");
+      const modeLabel = document.getElementById("modeLabel");
+      const darkMQ = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+
+      function applyUIMode(mode) {
+        const isDark = mode === "dark";
+        document.documentElement.setAttribute("data-mode", isDark ? "dark" : "light");
+        if (modeIcon) modeIcon.textContent = isDark ? "🌙" : "☀️";
+        if (modeLabel) modeLabel.textContent = isDark ? "夜间" : "白天";
+      }
+
+      const initSaved = (() => { try { return localStorage.getItem("xmas_ui_mode"); } catch { return null; } })();
+      const initMode = (initSaved === "light" || initSaved === "dark") ? initSaved : (darkMQ?.matches ? "dark" : "light");
+      applyUIMode(initMode);
+
+      if (darkMQ && darkMQ.addEventListener) {
+        darkMQ.addEventListener("change", (e) => {
+          try {
+            const s = localStorage.getItem("xmas_ui_mode");
+            if (s === "light" || s === "dark") return; // keep user's manual choice
+          } catch {}
+          applyUIMode(e.matches ? "dark" : "light");
+        });
+      }
+
+      modeToggle.addEventListener("click", () => {
+        const next = document.documentElement.getAttribute("data-mode") === "dark" ? "light" : "dark";
+        applyUIMode(next);
+        try { localStorage.setItem("xmas_ui_mode", next); } catch {}
+        showToast(next === "dark" ? "已切换为夜间模式（深蓝系）🌙" : "已切换为白天模式（亮色信笺）☀️");
       });
 
       loadFromUrlParams();
