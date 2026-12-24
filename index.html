@@ -289,53 +289,86 @@
 
     /* Reader Card Modal */
     .reader-card {
-      text-align: center; padding: 32px 26px 24px;
+      text-align: center; padding: 34px 28px 26px; border-radius: 26px;
       border-color: var(--card-border, rgba(255, 220, 180, 0.36));
-      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.68), 0 0 44px var(--card-glow, rgba(255, 200, 120, 0.2));
+      background:
+        radial-gradient(ellipse at 50% -18%, var(--card-glow, rgba(255, 200, 140, 0.24)), transparent 60%),
+        linear-gradient(160deg, rgba(20, 34, 54, 0.97), rgba(7, 13, 24, 0.99));
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.72), 0 0 64px var(--card-glow, rgba(255, 200, 120, 0.18)), inset 0 1px 0 rgba(255, 255, 255, 0.09);
       overflow: hidden;
     }
     .reader-card::before {
-      content: ""; position: absolute; inset: 0;
-      background: radial-gradient(circle at 50% 18%, var(--card-glow, rgba(255, 200, 140, 0.24)), transparent 62%);
-      pointer-events: none;
+      content: ""; position: absolute; top: 0; left: 12%; right: 12%; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+      opacity: 0.6; pointer-events: none;
     }
     .reader-close { position: absolute; top: 14px; right: 14px; z-index: 2; }
     .reader-badge {
       position: relative; display: inline-flex; align-items: center; justify-content: center;
-      width: 58px; height: 58px; border-radius: 18px; font-size: 30px;
-      background: rgba(255, 255, 255, 0.09); border: 1px solid var(--card-border, rgba(255, 255, 255, 0.26));
-      margin-bottom: 12px;
+      width: 66px; height: 66px; border-radius: 50%; font-size: 32px; margin-bottom: 14px;
+      background: radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.04) 62%), rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border, rgba(255, 255, 255, 0.26));
+      box-shadow: 0 0 28px var(--card-glow, rgba(255, 200, 120, 0.25)), inset 0 1px 1px rgba(255, 255, 255, 0.25);
     }
-    .reader-to { position: relative; font-size: 21px; font-weight: 600; color: var(--card-accent, var(--accent)); letter-spacing: 0.06em; }
-    .reader-from { position: relative; margin-top: 4px; font-size: 12.5px; color: var(--ui-muted); letter-spacing: 0.06em; }
-    .reader-divider { width: 46px; height: 1.5px; margin: 14px auto; background: linear-gradient(90deg, transparent, var(--card-accent, var(--accent)), transparent); opacity: 0.7; }
+    .reader-to { position: relative; font-family: "Georgia", "Songti SC", "STSong", serif; font-size: 23px; font-weight: 500; color: var(--card-accent, var(--accent)); letter-spacing: 0.08em; }
+    .reader-from { position: relative; margin-top: 6px; font-size: 11px; color: var(--ui-muted); letter-spacing: 0.16em; opacity: 0.8; }
+    .reader-divider { position: relative; display: flex; align-items: center; justify-content: center; margin: 15px auto 16px; width: 130px; }
+    .reader-divider::before, .reader-divider::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--card-accent, var(--accent))); opacity: 0.45; }
+    .reader-divider::after { background: linear-gradient(90deg, var(--card-accent, var(--accent)), transparent); }
+    .reader-divider span { margin: 0 9px; font-size: 9px; color: var(--card-accent, var(--accent)); opacity: 0.8; }
+    .reader-paper {
+      position: relative; text-align: left; margin: 0 0 14px; padding: 20px 18px 18px; border-radius: 16px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+    .reader-paper::before {
+      content: "\201C"; position: absolute; top: -4px; left: 10px; font-family: Georgia, serif;
+      font-size: 46px; line-height: 1; color: var(--card-accent, var(--accent)); opacity: 0.32; pointer-events: none;
+    }
     .reader-text {
-      position: relative; font-size: 16px; line-height: 1.88; color: rgba(255, 250, 246, 0.96);
-      margin-bottom: 14px; user-select: text; -webkit-user-select: text; white-space: pre-wrap;
+      position: relative; margin-top: 6px; font-size: 16.5px; line-height: 1.92; letter-spacing: 0.01em;
+      color: rgba(255, 251, 247, 0.96); user-select: text; -webkit-user-select: text; white-space: pre-wrap;
     }
-    .reader-meta { position: relative; font-size: 11.5px; color: rgba(235, 242, 255, 0.54); margin-bottom: 14px; }
-    .reader-reactions { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 14px; }
+    .reader-meta { position: relative; font-size: 11px; letter-spacing: 0.14em; color: rgba(235, 242, 255, 0.42); margin-bottom: 16px; }
+    .reader-meta:empty { display: none; }
+    .reader-reactions { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 6px; }
     .like-btn {
-      display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px;
-      border-radius: 999px; border: 1px solid rgba(255, 160, 180, 0.38);
-      background: rgba(255, 120, 150, 0.14); color: #ffc2d1;
-      font-family: inherit; font-size: 13px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 15px;
+      border-radius: 999px; border: 1px solid rgba(255, 160, 180, 0.32);
+      background: rgba(255, 120, 150, 0.12); color: #ffc9d5;
+      font-family: inherit; font-size: 12.5px; cursor: pointer;
       transition: transform 0.15s ease, background 0.2s ease;
     }
-    .like-btn:hover { background: rgba(255, 120, 150, 0.26); transform: scale(1.04); }
+    .like-btn:hover { background: rgba(255, 120, 150, 0.24); transform: scale(1.04); }
     .reply-box {
-      position: relative; text-align: left; padding: 11px 12px; border-radius: 12px;
-      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12);
-      margin-bottom: 14px;
+      position: relative; text-align: left; padding: 14px 2px 0; margin: 8px 0 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
     }
     .reply-saved { font-size: 12.8px; color: #ffe7b8; line-height: 1.6; }
-    .reply-form { display: flex; gap: 7px; }
+    .reply-form { display: flex; gap: 8px; }
     .reply-form input {
-      flex: 1; height: 34px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(255, 255, 255, 0.06); color: #fff; font-family: inherit; font-size: 12.5px;
-      padding: 0 10px; outline: none; user-select: text; -webkit-user-select: text;
+      flex: 1; height: 36px; border-radius: 11px; border: 1px solid rgba(255, 255, 255, 0.13);
+      background: rgba(255, 255, 255, 0.05); color: #fff; font-family: inherit; font-size: 12.5px;
+      padding: 0 11px; outline: none; user-select: text; -webkit-user-select: text;
     }
-    .reply-form input:focus { border-color: var(--accent); }
+    .reply-form input::placeholder { color: rgba(235, 242, 255, 0.42); }
+    .reply-form input:focus { border-color: var(--card-accent, var(--accent)); background: rgba(255, 255, 255, 0.07); }
+    @keyframes readerRise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    .modal-backdrop.open .reader-card > * { animation: readerRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .modal-backdrop.open .reader-card > *:nth-child(2) { animation-delay: 0.03s; }
+    .modal-backdrop.open .reader-card > *:nth-child(3) { animation-delay: 0.07s; }
+    .modal-backdrop.open .reader-card > *:nth-child(4) { animation-delay: 0.1s; }
+    .modal-backdrop.open .reader-card > *:nth-child(5) { animation-delay: 0.13s; }
+    .modal-backdrop.open .reader-card > *:nth-child(6) { animation-delay: 0.16s; }
+    .modal-backdrop.open .reader-card > *:nth-child(7) { animation-delay: 0.22s; }
+    .modal-backdrop.open .reader-card > *:nth-child(8) { animation-delay: 0.26s; }
+    .modal-backdrop.open .reader-card > *:nth-child(9) { animation-delay: 0.3s; }
+    @media (max-width: 420px) {
+      .reader-card { padding: 28px 18px 22px; }
+      .reader-text { font-size: 15.5px; }
+      .reader-to { font-size: 21px; }
+    }
 
     /* Inbox list */
     .inbox-search { display: flex; gap: 8px; margin-bottom: 12px; }
@@ -648,8 +681,10 @@
       <div class="reader-badge" id="readerBadge">🎄</div>
       <h2 class="reader-to" id="readerTo">给 TA</h2>
       <div class="reader-from" id="readerFrom">来自 匿名好友</div>
-      <div class="reader-divider"></div>
-      <p class="reader-text" id="readerText"></p>
+      <div class="reader-divider"><span>✦</span></div>
+      <div class="reader-paper">
+        <p class="reader-text" id="readerText"></p>
+      </div>
       <div class="reader-meta" id="readerMeta"></div>
       <div class="reader-reactions">
         <button class="like-btn" id="likeBtn">❤️ 收到温暖 <span id="likeCount">0</span></button>
@@ -1457,7 +1492,7 @@
         readerText.textContent = env.msg;
         likeCount.textContent = String(env.likes || 0);
         const dateStr = env.created_at ? env.created_at.slice(0, 10) : "";
-        readerMeta.textContent = env.code ? `${dateStr ? dateStr + " · " : ""}短码 ${env.code} · 已拆开 ${env.opened_count || 0} 次` : "纯参数分享信封";
+        readerMeta.textContent = dateStr ? dateStr.replace(/-/g, ".") : "";
         readerNav.style.display = envelopes.length > 1 ? "flex" : "none";
         renderReplyBox(env);
 
@@ -1471,12 +1506,7 @@
         if (env.code) {
           apiFetch(`/api/envelopes/${encodeURIComponent(env.code)}/open`, { method: "POST" })
             .then((r) => r.json())
-            .then((d) => {
-              if (d?.ok) {
-                env.opened_count = d.opened_count;
-                readerMeta.textContent = `${dateStr ? dateStr + " · " : ""}短码 ${env.code} · 已拆开 ${env.opened_count} 次`;
-              }
-            }).catch(() => {});
+            .then((d) => { if (d?.ok) env.opened_count = d.opened_count; }).catch(() => {});
         }
       }
 
